@@ -1,0 +1,22 @@
+name: Windows DevBridge build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["aep/issue-1-*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore host and WPF
+        run: |
+          dotnet restore src/DevBridge.Host/DevBridge.Host.csproj
+          dotnet restore src/DevBridge.Desktop/DevBridge.Desktop.csproj
+      - name: Build host
+        run: dotnet build src/DevBridge.Host/DevBridge.Host.csproj --no-restore -warnaserror
+      - name: Build WPF
+        run: dotnet build src/DevBridge.Desktop/DevBridge.Desktop.csproj --no-restore -warnaserror

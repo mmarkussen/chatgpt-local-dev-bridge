@@ -3,8 +3,9 @@ using Microsoft.Extensions.Options;
 
 namespace DevBridge.Host.Repositories;
 
-public sealed record RepoDescriptor(string Name, string RootPath, bool AllowWrites, IReadOnlyList<string> DeniedPrefixes);
-public sealed record RepoSummary(string Name, string RootPath, bool AllowWrites);
+public sealed record RepoDescriptor(string Name, string RootPath, bool AllowWrites, IReadOnlyList<string> DeniedPrefixes,
+    string GitHubRepository = "", string DrivePromptRoot = "", string DriveReportRoot = "");
+public sealed record RepoSummary(string Name, string RootPath, bool AllowWrites, string GitHubRepository, bool HasDrivePrompts, bool HasDriveReports);
 
 public sealed class RepoRegistry
 {
@@ -15,7 +16,8 @@ public sealed class RepoRegistry
     public IReadOnlyList<RepoSummary> List()
         => Materialize().Values
             .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(x => new RepoSummary(x.Name, x.RootPath, x.AllowWrites))
+            .Select(x => new RepoSummary(x.Name, x.RootPath, x.AllowWrites, x.GitHubRepository,
+                !string.IsNullOrWhiteSpace(x.DrivePromptRoot), !string.IsNullOrWhiteSpace(x.DriveReportRoot)))
             .ToArray();
 
     public RepoDescriptor Get(string name)
@@ -49,7 +51,8 @@ public sealed class RepoRegistry
                 configured.Name.Trim(),
                 root,
                 configured.AllowWrites,
-                configured.DeniedPrefixes.Select(NormalizePrefix).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+                configured.DeniedPrefixes.Select(NormalizePrefix).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                configured.GitHubRepository.Trim(), configured.DrivePromptRoot.Trim(), configured.DriveReportRoot.Trim());
 
             if (!result.TryAdd(repo.Name, repo))
                 throw new InvalidOperationException($"Duplicate repository name '{repo.Name}'.");

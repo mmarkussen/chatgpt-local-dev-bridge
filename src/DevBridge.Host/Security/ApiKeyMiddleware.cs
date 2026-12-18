@@ -18,6 +18,11 @@ public sealed class ApiKeyMiddleware(RequestDelegate next, IOptionsMonitor<DevBr
         var configured = options.CurrentValue.ApiKey;
         if (string.IsNullOrWhiteSpace(configured))
         {
+            if (context.Request.Path.StartsWithSegments("/api"))
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return;
+            }
             await next(context);
             return;
         }

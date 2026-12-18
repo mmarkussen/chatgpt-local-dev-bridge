@@ -9,7 +9,10 @@ public interface IAgentAdapter
         RepoDescriptor repo,
         string prompt,
         AgentMode mode,
+        string? model,
+        string? effort,
         TimeSpan timeout,
         int maxOutputChars,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        Action<string, bool>? onOutput = null);
 }

@@ -35,4 +35,8 @@ public sealed record AgentJobSnapshot(
     int? ExitCode,
     bool TimedOut,
     string StdOut,
-    string StdErr);
+    string StdErr,
+    string? Model = null,
+    string? Effort = null);
+
+public sealed record AgentJobDetail(AgentJobSnapshot Job, string Prompt);

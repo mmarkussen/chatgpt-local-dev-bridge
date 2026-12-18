@@ -1,0 +1,141 @@
+<Window x:Class="DevBridge.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DevBridge Control Center" Height="900" Width="1400" MinWidth="1000" MinHeight="650"
+        Background="#F4F6F9" FontFamily="Segoe UI" Foreground="#16243B">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="6"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="2"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="White" Padding="12" CornerRadius="8" Margin="0,0,0,10">
+            <DockPanel LastChildFill="True">
+                <TextBlock Text="DevBridge" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <TextBlock Text="Local bridge" VerticalAlignment="Center"/>
+                    <TextBox x:Name="BaseUrlBox" Text="http://127.0.0.1:5099/" Width="190"/>
+                    <TextBlock Text="API key" VerticalAlignment="Center"/>
+                    <PasswordBox x:Name="ApiKeyBox" Width="145" Margin="4,2" Padding="6"/>
+                    <Button Content="Connect" Click="Connect_Click"/>
+                    <Button Content="Refresh" Click="Refresh_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="225"/>
+                <ColumnDefinition Width="330"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                <DockPanel>
+                    <TextBlock Text="Projects" DockPanel.Dock="Top" FontSize="17" FontWeight="SemiBold" Margin="6"/>
+                    <Button DockPanel.Dock="Top" Content="All active projects" Click="AllJobs_Click" Margin="4,0,4,8"/>
+                    <TextBlock DockPanel.Dock="Bottom" Text="Multiple projects can run concurrently; jobs in one project are serialized."
+                               TextWrapping="Wrap" Foreground="#64748B" Margin="6,12,6,6"/>
+                    <ListBox x:Name="ProjectsList" DisplayMemberPath="Name" SelectionChanged="Projects_SelectionChanged"
+                             BorderThickness="0" FontSize="14" Padding="4"/>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                <DockPanel>
+                    <TextBlock Text="Agent jobs" DockPanel.Dock="Top" FontSize="17" FontWeight="SemiBold" Margin="6"/>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="2,8">
+                        <Button Content="Cancel selected" Click="Cancel_Click"/>
+                        <Button Content="Claude review" Click="Review_Click"/>
+                    </WrapPanel>
+                    <ListBox x:Name="JobsList" DisplayMemberPath="Label" SelectionChanged="Jobs_SelectionChanged"
+                             FontFamily="Consolas" FontSize="12" BorderThickness="0"/>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Background="White" CornerRadius="8" Padding="12">
+                <TabControl>
+                    <TabItem Header="Prompt / control">
+                        <Grid Margin="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="2*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <WrapPanel Grid.Row="0">
+                                <TextBlock Text="Agent" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="AgentCombo" Width="110"/>
+                                <TextBlock Text="Mode" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="ModeCombo" Width="135"/>
+                                <TextBlock Text="Model" VerticalAlignment="Center"/>
+                                <TextBox x:Name="ModelBox" Width="150" ToolTip="Optional exact CLI model. No automatic fallback."/>
+                                <TextBlock Text="Effort" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="EffortCombo" Width="98"/>
+                            </WrapPanel>
+                            <WrapPanel Grid.Row="1" Margin="0,8">
+                                <TextBlock Text="Issue #" VerticalAlignment="Center"/>
+                                <TextBox x:Name="IssueBox" Width="70"/>
+                                <Button Content="Load GitHub Issue" Click="Issue_Click"/>
+                                <TextBlock Text="Drive .md" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBox x:Name="DriveFileBox" Width="160"/>
+                                <Button Content="Load" Click="Drive_Click"/>
+                            </WrapPanel>
+                            <TextBlock Grid.Row="2" x:Name="SourceText" Foreground="#64748B"
+                                       Text="Manual prompt; imported sources are previewed, never automatically executed."
+                                       TextWrapping="Wrap"/>
+                            <TextBox Grid.Row="3" x:Name="PromptBox" AcceptsReturn="True" TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True"
+                                     FontFamily="Consolas" FontSize="12"/>
+                            <WrapPanel Grid.Row="4" Margin="0,8">
+                                <Button Content="Start explicit job" Click="Start_Click" FontWeight="Bold"/>
+                                <Button Content="Export Markdown to Drive" Click="Report_Click"/>
+                                <Button Content="Publish to Issue…" Click="Publish_Click"/>
+                            </WrapPanel>
+                            <TextBlock Grid.Row="5" Text="Steer is a NEW queued CLI job, not live injection into an existing Codex/Claude session."
+                                       Foreground="#64748B" TextWrapping="Wrap"/>
+                            <DockPanel Grid.Row="6">
+                                <Button DockPanel.Dock="Bottom" Content="Queue steer as new job" Click="Steer_Click"
+                                        HorizontalAlignment="Left"/>
+                                <TextBox x:Name="SteerBox" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" Margin="2,6" />
+                            </DockPanel>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Observed transcript">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" x:Name="JobInfo" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Text="Choose a job to inspect status and bounded output."/>
+                            <TextBox Grid.Row="1" x:Name="OutputBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                     FontFamily="Consolas" FontSize="12" Background="#F8FAFC"/>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+        <TextBlock Grid.Row="2" x:Name="StatusText" Foreground="#475569" Margin="4,12,4,0"
+                   Text="Not connected. Configure the local bridge and API key."/>
+    </Grid>
+</Window>

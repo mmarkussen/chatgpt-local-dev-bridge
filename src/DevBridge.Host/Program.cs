@@ -3,6 +3,7 @@ using DevBridge.Host.Options;
 using DevBridge.Host.Repositories;
 using DevBridge.Host.Security;
 using DevBridge.Host.Tools;
+using DevBridge.Host.Desktop;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,8 @@ builder.Services.AddSingleton<GitService>();
 builder.Services.AddSingleton<IAgentAdapter, CodexCliAdapter>();
 builder.Services.AddSingleton<IAgentAdapter, ClaudeCodeCliAdapter>();
 builder.Services.AddSingleton<AgentJobRegistry>();
+builder.Services.AddSingleton<DesktopSources>();
+builder.Services.AddSingleton<DesktopReports>();
 
 builder.Services
     .AddMcpServer()
@@ -37,5 +40,6 @@ app.MapGet("/health", () => Results.Ok(new
 }));
 
 app.MapMcp("/mcp");
+app.MapDesktopApi();
 
 app.Run();
