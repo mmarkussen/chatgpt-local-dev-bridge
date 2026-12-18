@@ -1,10 +1,18 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.8.0**  
+Version: **0.9.0**  
 Updated: 2026-12-18  
 Status: **Offline QuickStart operational; supervised native qualification pending.**
 
 This is the shared operational bootstrap for ChatGPT Projects using DevBridge. Read the current version from the stable GitHub URL at the beginning of a new engineering chat and before relying on changed tool capabilities. Do not copy its changing contents into every project.
+
+## Product objective — ChatGPT-only development
+
+The target operating model is to develop and manage software entirely from ChatGPT, including on mobile, once the necessary execution nodes, capabilities and project authorization are established. ChatGPT coordinates objectives, project onboarding, engineering goals, validation, independent review, Git finalization, automatic updates and recovery across conversations. DevBridge executes on enrolled machines. Routine local IDE use, terminal interaction, manual artifact transfer and individual operation approvals should not be required. WPF/CLI are optional monitoring and intervention surfaces, not mandatory user interfaces.
+
+For a new project, derive a bounded initial goal and reuse established defaults. Use qualified provisioning mechanisms to create or onboard the repository, select an enrolled execution node, establish the private Drive context and project policy, apply the appropriate AEP version, configure the worker and start the first authorized goal. Ask only for material missing decisions or necessary initial authentication/authority. Default new repositories to private unless explicitly authorized otherwise. Reconcile partial provisioning results before retrying and preserve existing assets. Do not claim that a ChatGPT Project, local checkout, worker or repository has been created unless verified through a supported interface.
+
+This is the product objective, not a grant of provisioning, execution or Git authority. New-project provisioning is tracked in [Issue #5](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/5); the existing control-plane lifecycle is tracked in [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3). Until the relevant capability is qualified, use the smallest necessary manual setup or handoff and identify the remaining limitation. Do not make additional infrastructure or manual approvals prerequisites without a material reason.
 
 ## 1. Authority and sources of truth
 
