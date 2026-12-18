@@ -139,3 +139,11 @@ See `docs/ThreatModel.md`. Important defaults:
 4. Enable `workspace_write` for one disposable test repo.
 5. Add an explicit approval policy for high-impact actions (commit/push, destructive git, package install).
 6. Only then consider attaching to existing editor sessions or adding a small tray UI/Windows Service wrapper.
+
+## Windows Control Center — Issue #1 (preview branch)
+
+The **WPF desktop app** lives in `src/DevBridge.Desktop/`. The ASP.NET Core/.NET 10 local bridge continues to own repositories and agent execution; the existing MCP endpoint remains available. See [Windows setup](docs/ControlCenter.md) and [ChatGPT-first control plane](docs/ChatGPTControlPlane.md).
+
+The preview covers a multi-project dashboard, bounded job snapshots, manual prompts, explicit GitHub Issue/Google Drive-synced Markdown preview, start/cancel, a manually initiated Claude read-only reviewer, queued next-job steering and Markdown report export/publication. No automatic GitHub/Drive command polling or native live TUI steering is implemented yet.
+
+Windows compilation, CLI model availability and authenticated GitHub/Drive behavior have **not** been qualified. There is no direct Git commit/push authority in this UI.
