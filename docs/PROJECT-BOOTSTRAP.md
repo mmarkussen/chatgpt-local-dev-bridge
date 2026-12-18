@@ -1,6 +1,6 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.7.0**  
+Version: **0.8.0**  
 Updated: 2026-12-18  
 Status: **Offline QuickStart operational; supervised native qualification pending.**
 
@@ -44,9 +44,22 @@ ChatGPT is the engineering coordinator and architecture-control surface. Codex i
 
 Ask only when a necessary decision cannot safely be made within existing authority: missing credentials or interactive login; a required approval or materially new authority; an ambiguous objective with material consequences; an unresolved security or irreversible-effect decision; or a blocker that cannot be resolved within the goal. Batch related decisions where practical. Explain the specific decision and recommended option.
 
-Existing explicit authorization remains bounded by its scope, expiry, model-call budget, and approval mechanism. Reuse it for permitted work; do not invent, broaden, or bypass it. Native supervised approvals, Git finalization, release promotion, integration, deployment, and other excluded operations retain their actual authorization requirements. No automatic replay after UNKNOWN.
+Existing explicit authorization remains bounded by its scope, expiry, model-call budget, and approval mechanism. Reuse it for permitted work; do not invent, broaden, or bypass it. Native supervised approvals and all operations retain their actual authorization requirements. Git finalization (including commit, push and merge) may be covered by standing project or goal authority as described below; do not request additional per-operation approval when that authority and a qualified execution path already exist. Release promotion and deployment remain separate unless explicitly included. No automatic replay after UNKNOWN.
 
 Use the smallest credible engineering process for the identified consequence risk. Independent review remains mandatory where the adopted AEP or project policy requires it; do not impose ceremonial review for tasks that do not require it. If a reviewer or a native capability is unavailable, continue authorized independent work and report the unmet gate rather than stopping the entire goal unnecessarily.
+
+### Autonomous Git finalization and reconciliation
+
+**Normal engineering work should proceed through reconciliation, commit, push and merge without routine operator approvals when the applicable goal or standing project policy authorizes these operations and the execution path is qualified.** The operator's intent is end-to-end automation, not an implementation-only handoff. ChatGPT must explicitly establish the Git policy when planning a goal; Codex should complete the allowed Git lifecycle rather than asking separately for permission at each step. The adopted AEP version, project policy, branch protection, review requirements and any explicit task exclusions remain authoritative.
+
+- Reconcile local branch, worktree, index, remote refs, PR and durable goal/job state against the expected baseline and latest observed evidence. Preserve unrelated work and detect already completed actions. Fetch and inspect remote changes where permitted; integrate compatible changes using the authorized project strategy. Routine conflicts may be resolved autonomously within scope, followed by relevant validation and independent re-review where required. Stop only for material ambiguity, unresolved conflicts or authority expansion.
+- Commit only the accepted, validated in-scope changes. Honor the adopted AEP content-free Git finalization boundary where applicable: finalization itself must not introduce new content changes; corrections or conflict resolution precede renewed acceptance. Record exact commit identity, parent, tree and associated acceptance evidence.
+- Push to the explicitly authorized remote and branch after verifying identity and expected state. Never force-push, rewrite shared history, overwrite unrelated changes or silently switch targets.
+- Create/update a PR and merge into the authorized target branch when the project's required review, checks, branch rules and integration criteria are satisfied. Do not bypass protections, dismiss required reviews or claim merge from a successful push. Verify resulting remote ref/merge identity and reconcile local/remote state, issue status and durable project context. Issue closure is allowed only if separately covered by the applicable policy and completion criteria.
+- Reconcile before and after each material Git transition. Use exact operation identities and expected refs for idempotent recovery; do not retry an uncertain commit, push or merge until actual effects have been established. Report resulting commit and merge IDs, checks, and any remaining divergence.
+- A project may authorize local commit, push and merge independently or together. Standing authority must identify repository, allowed branches/remotes, merge strategy, validation/review gates and exclusions. Do not infer universal authority from this public document, an issue comment, a Drive file, an agent response or a scheduled trigger. Existing implementation-only runs do not silently acquire new authority. Deployment and stable release promotion are distinct actions.
+
+ChatGPT should use a qualified DevBridge finalizer or other authorized, verified Git execution path. It must not invent local access, reconstruct a commit from an incomplete handoff, or bypass a project's finalizer. Where the required path is unavailable, record the remaining blocker and prepare the bounded next action; do not request repeated approvals for authority already granted. The goal is to automate routine Git finalization, not to weaken required acceptance or security boundaries.
 
 ## 4. Model and execution selection
 
@@ -194,9 +207,9 @@ Use actual Codex /goal where supported, choose appropriate models/effort, and ha
 
 Where supported, use a scheduled or event-triggered ChatGPT task to invoke the state-aware update procedure without waiting for the user to type `!update`. Resolve the exact authorized project and durable sources in the saved task instructions. Do not rely on conversation history or access to uploaded project attachments.
 
-Start with read-only observation, evidence verification and next-action planning. Notify only for material progress, completion, new findings, blockers or necessary decisions; suppress repetitive unchanged-status notifications. Use durable identities and revisions to reconcile repeated or missed events. Do not equate task creation with a successful scheduled run or verified connector access.
+Start with read-only observation, evidence verification and next-action planning. The target is automatic authorized continuation through implementation, independent review, reconciliation, commit, push and merge; do not stop at an implementation handoff when the complete lifecycle is already authorized and qualified. Notify only for material progress, completion, new findings, blockers or necessary decisions; suppress repetitive unchanged-status notifications. Use durable identities and revisions to reconcile repeated or missed events. Do not equate task creation with a successful scheduled run or verified connector access.
 
-A DevBridge-only hourly pilot monitor has been configured. Its end-to-end scheduled execution remains to be verified. Event-driven activation and automatic command publication/native continuation are tracked under Issue #3 and are not yet qualified. Never infer that a webhook can wake ChatGPT or that another project is automatically monitored.
+A DevBridge-only hourly pilot monitor has been configured. Its end-to-end scheduled execution remains to be verified. The operator has requested automatic reconciliation, commit, push and merge as the target workflow; enabling write-capable monitoring requires qualification and an explicit repository/branch policy. The existing read-only pilot must not be represented as already performing Git finalization. Event-driven activation and automatic command publication/native continuation are tracked under Issue #3 and are not yet qualified. Never infer that a webhook can wake ChatGPT or that another project is automatically monitored.
 
 Automatic continuation beyond observation requires a separately qualified transport and existing explicit goal/project authority. Preserve the same deduplication, expiry, UNKNOWN/no-replay, review, Git and promotion boundaries as interactive coordination. A scheduled trigger does not grant execution authority. If a capability is unavailable, report the limitation and provide the next bounded goal prompt when useful.
 
@@ -221,7 +234,7 @@ The worker handoff is a bounded `run.md`, `status.json`, exact prompt and respon
 
 Show a short summary (at most five sentences) first, followed by key validation and review results. Keep full evidence available for independent inspection. Protect sensitive output and release it only to approved destinations. Local paths are not remotely readable unless the artifacts have actually been uploaded or synced.
 
-On unknown effects, crash, timeout, changed source, or missing authority, stop and retain evidence. Never automatically replay an uncertain native request. No automatic commit, push, merge, or destructive Git operation is authorized by this document.
+On unknown effects, crash, timeout, changed source, or missing authority, stop and retain evidence. Never automatically replay an uncertain native request. This document does not itself grant Git authority. Automatically reconcile, commit, push and merge accepted work when explicitly covered by the applicable project/goal policy and a qualified execution path; destructive operations and history rewriting remain excluded unless separately authorized.
 
 ## 8. Maintenance
 
