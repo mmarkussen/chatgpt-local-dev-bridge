@@ -1,6 +1,6 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.3.0**  
+Version: **0.4.0**  
 Updated: 2026-12-18  
 Status: **Offline QuickStart operational; supervised native qualification pending.**
 
@@ -159,12 +159,28 @@ Continue with actual interactive Codex /goal and Codex-coordinated Claude review
 
 ## 6. Chat shorthand
 
+- `continue`: Recover the existing project/goal from durable sources using the procedure below, then resume authorized coordination. Do not create a duplicate run.
 - `update`: Read the latest available status for the selected run. Summarize progress, requested/observed model, review status, and blockers. Do not start a new job.
 - `done`: Retrieve the final report and independently verify the available evidence. Return ACCEPT, REQUIRED CORRECTION, BLOCKED, or INCOMPLETE/UNKNOWN as appropriate. Do not assume the run succeeded.
 - `prompt`: Produce the next bounded, ready-to-paste Codex goal with the complete selected execution profile, Codex-coordinated Claude review instructions where required, and authority limits. Use actual /goal in the compatible interactive session. If the operator has authorized direct execution and the path is qualified, use it instead of requiring a manual copy/paste.
 - Steering: Bind the new instruction to a known run/job. Clearly distinguish queued next-operation steering from verified native live-session steering.
 
 Use the active run explicitly identified in the project conversation. If multiple jobs are plausible, resolve the intended RunId before any action that changes state.
+
+### Continue in a new ChatGPT conversation — mandatory recovery procedure
+
+ChatGPT is a replaceable coordinator, not the authoritative store of project or execution state. The user may open a new conversation in the same ChatGPT Project and say `continue`, including after reaching the conversation length limit. Do not require the user to reconstruct the previous conversation.
+
+1. Read the current shared bootstrap and the project-specific instructions. Resolve the exact repository, project ID, approved AEP version, and configured private Drive locations from project context. Use the connected tools rather than asking the operator for information already available.
+2. Read the relevant open GitHub issues, material architecture decisions, recent commits, branches and pull requests. Retrieve the latest matching Drive handoffs, run reports, status snapshots, review findings and test receipts. If persistent project state is implemented and configured, read it first as a discovery index and reconcile it with the underlying evidence.
+3. Identify the existing goal, issue, RunId/JobId where applicable, repository baseline, worker/build version, selected agent profiles, current status, outstanding findings and next action. Distinguish observed state from reported or stale state. A remote Git branch is not proof of the local worktree state. Resolve material inconsistencies before dispatch.
+4. Resume coordination of the existing goal, not a duplicate implementation. If running, inspect status; if completed, inspect results and determine acceptance; if blocked, resolve the blocker within authority. Preserve the original goal and remaining authority. Do not automatically replay an UNKNOWN operation or consume a previous approval again.
+5. Present a short recovery summary and proceed with the next authorized action. Use actual Codex /goal where supported and Codex-coordinated Claude review where required. Ask only for genuine blockers, materially ambiguous goals or required new authorization. Do not request routine manual copying of reports, prompts or old chat transcripts if connectors provide the information.
+6. If a conversation ends, the worker's already admitted execution remains governed by its existing authority, not by the conversation's existence. A new conversation grants no new authority and does not establish that a worker is alive. Verify availability and state.
+
+**Current fallback:** Full persistent cross-conversation project state is a tracked requirement in [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3), not a qualified feature. Use existing GitHub issues, approved Drive handoffs and worker reports now. Where the required context is absent, mark it unknown and ask only the smallest necessary question. Do not invent a project folder, live session or execution state.
+
+**Target contract:** A discoverable private `aep/` project context with versioned project identity, current state, concise engineering context and architectural decisions (proposed `project.json`, `state.json`, `context.md`, `decisions.md`), alongside inbox/outbox. Equivalent representations may be used. Update at material decisions and execution transitions rather than at conversation expiry. Keep execution authority and deduplication grounded in the qualified worker journal; a synced projection is not an approval token. Do not publish private project data or credentials in the public bootstrap.
 
 ## 7. Evidence and reporting
 
