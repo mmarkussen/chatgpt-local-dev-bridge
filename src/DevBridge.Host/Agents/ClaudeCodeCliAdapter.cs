@@ -14,7 +14,8 @@ public sealed class ClaudeCodeCliAdapter(ProcessRunner processRunner) : IAgentAd
         string? effort,
         TimeSpan timeout,
         int maxOutputChars,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<string, bool>? onOutput = null)
     {
         var permissionMode = mode == AgentMode.ReadOnly ? "dontAsk" : "acceptEdits";
         var args = new List<string>
@@ -36,6 +37,6 @@ public sealed class ClaudeCodeCliAdapter(ProcessRunner processRunner) : IAgentAd
         if (!string.IsNullOrWhiteSpace(model)) args.AddRange(["--model", model]);
         if (!string.IsNullOrWhiteSpace(effort)) args.AddRange(["--effort", effort]);
 
-        return processRunner.RunAsync("claude", args, repo.RootPath, timeout, maxOutputChars, cancellationToken);
+        return processRunner.RunAsync("claude", args, repo.RootPath, timeout, maxOutputChars, cancellationToken, onOutput);
     }
 }

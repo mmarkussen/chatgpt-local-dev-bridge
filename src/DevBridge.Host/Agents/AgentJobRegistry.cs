@@ -2,6 +2,7 @@ using DevBridge.Host.Options;
 using DevBridge.Host.Repositories;
 using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace DevBridge.Host.Agents;
@@ -86,6 +87,7 @@ public sealed class AgentJobRegistry
             await repoLock.WaitAsync(job.CancellationToken);
             job.MarkRunning();
             var timeout = TimeSpan.FromMinutes(Math.Clamp(_options.CurrentValue.JobTimeoutMinutes, 1, 120));
+            var maxOutput = Math.Clamp(_options.CurrentValue.MaxOutputChars, 10_000, 2_000_000);
             var result = await adapter.RunAsync(
                 job.Repository,
                 prompt,
@@ -93,8 +95,9 @@ public sealed class AgentJobRegistry
                 job.Model,
                 job.Effort,
                 timeout,
-                Math.Clamp(_options.CurrentValue.MaxOutputChars, 10_000, 2_000_000),
-                job.CancellationToken);
+                maxOutput,
+                job.CancellationToken,
+                (text, isError) => job.AppendOutput(text, isError, maxOutput));
             job.MarkCompleted(result);
         }
         catch (OperationCanceledException)
@@ -119,6 +122,8 @@ public sealed class AgentJobRegistry
         private AgentJobState _state = AgentJobState.Queued;
         private AgentExecutionResult? _result;
         private string _failure = string.Empty;
+        private readonly StringBuilder _liveOut = new();
+        private readonly StringBuilder _liveErr = new();
 
         public AgentJob(string id, RepoDescriptor repository, AgentKind kind, AgentMode mode,
             string prompt, string? model, string? effort)
@@ -146,6 +151,16 @@ public sealed class AgentJobRegistry
         public CancellationToken CancellationToken => _cts.Token;
 
         public void Cancel() => _cts.Cancel();
+
+        public void AppendOutput(string text, bool isError, int maximum)
+        {
+            lock (_gate)
+            {
+                var target = isError ? _liveErr : _liveOut;
+                if (target.Length >= maximum) return;
+                target.Append(text.AsSpan(0, Math.Min(text.Length, maximum - target.Length)));
+            }
+        }
 
         public void MarkRunning()
         {
@@ -201,8 +216,8 @@ public sealed class AgentJobRegistry
                     CompletedAt,
                     _result?.ExitCode,
                     _result?.TimedOut ?? false,
-                    _result?.StdOut ?? string.Empty,
-                    string.IsNullOrEmpty(_failure) ? _result?.StdErr ?? string.Empty : _failure,
+                    _result?.StdOut ?? _liveOut.ToString(),
+                    string.IsNullOrEmpty(_failure) ? _result?.StdErr ?? _liveErr.ToString() : _failure,
                     Model, Effort);
             }
         }

@@ -29,6 +29,7 @@ public sealed class DesktopReports(ProcessRunner runner)
         var bytes = new UTF8Encoding(false).GetBytes(content);
         if (bytes.Length > 500_000) throw new InvalidOperationException("Report exceeds bound.");
         var sha = Convert.ToHexStringLower(SHA256.HashData(bytes));
+        DesktopSources.RejectReparse(path);
         if (File.Exists(path))
         {
             if (Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))) != sha)

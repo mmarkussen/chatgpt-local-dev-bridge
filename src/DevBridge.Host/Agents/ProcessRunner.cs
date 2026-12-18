@@ -11,7 +11,8 @@ public sealed class ProcessRunner
         string workingDirectory,
         TimeSpan timeout,
         int maxOutputChars,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<string, bool>? onOutput = null)
     {
         using var timeoutCts = new CancellationTokenSource(timeout);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
@@ -39,8 +40,8 @@ public sealed class ProcessRunner
             return new AgentExecutionResult(-1, string.Empty, ex.Message, false);
         }
 
-        var stdoutTask = ReadBoundedAsync(process.StandardOutput, maxOutputChars, linkedCts.Token);
-        var stderrTask = ReadBoundedAsync(process.StandardError, maxOutputChars, linkedCts.Token);
+        var stdoutTask = ReadBoundedAsync(process.StandardOutput, maxOutputChars, linkedCts.Token, text => onOutput?.Invoke(text, false));
+        var stderrTask = ReadBoundedAsync(process.StandardError, maxOutputChars, linkedCts.Token, text => onOutput?.Invoke(text, true));
         var timedOut = false;
 
         try
@@ -66,7 +67,8 @@ public sealed class ProcessRunner
         return new AgentExecutionResult(process.ExitCode, stdout, stderr, timedOut);
     }
 
-    private static async Task<string> ReadBoundedAsync(StreamReader reader, int maxChars, CancellationToken cancellationToken)
+    private static async Task<string> ReadBoundedAsync(StreamReader reader, int maxChars, CancellationToken cancellationToken,
+        Action<string>? onChunk)
     {
         var builder = new StringBuilder(Math.Min(maxChars, 16_384));
         var buffer = new char[4096];
@@ -78,7 +80,11 @@ public sealed class ProcessRunner
                 break;
             var remaining = maxChars - builder.Length;
             if (remaining > 0)
-                builder.Append(buffer, 0, Math.Min(read, remaining));
+            {
+                var accepted = new string(buffer, 0, Math.Min(read, remaining));
+                builder.Append(accepted);
+                onChunk?.Invoke(accepted);
+            }
             if (read > remaining)
                 truncated = true;
         }

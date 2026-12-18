@@ -13,5 +13,6 @@ public interface IAgentAdapter
         string? effort,
         TimeSpan timeout,
         int maxOutputChars,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        Action<string, bool>? onOutput = null);
 }
