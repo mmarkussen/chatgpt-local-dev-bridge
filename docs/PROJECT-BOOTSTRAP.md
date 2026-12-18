@@ -1,8 +1,8 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.9.0**  
+Version: **0.10.0**  
 Updated: 2026-12-18  
-Status: **Offline QuickStart operational; supervised native qualification pending.**
+Status: **Bounded native goals and side-by-side releases accepted for disposable qualification; operational project execution still requires qualification.**
 
 This is the shared operational bootstrap for ChatGPT Projects using DevBridge. Read the current version from the stable GitHub URL at the beginning of a new engineering chat and before relying on changed tool capabilities. Do not copy its changing contents into every project.
 
@@ -48,6 +48,10 @@ ChatGPT is the engineering coordinator and architecture-control surface. Codex i
 7. Retain immutable command/run identity and evidence. Distinguish requested model, observed native invocation, and independently established served model.
 8. Retrieve and inspect the resulting evidence directly where connectors permit. Present a short summary, test results, reviewer verdict, Git state, and material blockers. Do not mistake a successful exit for verified acceptance.
 
+### Goal-level authorization
+
+Use one locally recorded grant for the entire bounded goal, binding repository/worktree, objective, allowed read/write paths, Git operations, agent profiles, validation, call/correction/time budgets, expiry and exclusions. In a qualified path, implementation, checks, independent review, bounded correction and re-review, and publication consume that grant without separate operator approvals. Standing local project policy may admit matching goals automatically; manual mode requires one approval per goal, not per step. Simulation remains separate. Git operations may be included in the applicable authority only when the corresponding finalization path is qualified. Stable promotion and deployment remain separate unless explicitly included. These are same-account workflow controls, not OS isolation from arbitrary code running under that account.
+
 ### When to involve the operator
 
 Ask only when a necessary decision cannot safely be made within existing authority: missing credentials or interactive login; a required approval or materially new authority; an ambiguous objective with material consequences; an unresolved security or irreversible-effect decision; or a blocker that cannot be resolved within the goal. Batch related decisions where practical. Explain the specific decision and recommended option.
@@ -90,26 +94,25 @@ The interactive Codex `/goal` command is not a generic `codex exec` option or a 
 
 ## 5. Worker and transport status
 
-**QuickStart offline worker implemented and locally installed — synthetic execution only.**
+**Bounded native goal qualification: PASS in disposable Native Demo.**
 
-The Windows Release checkpoint `QuickStart-96959704` has recorded 37 end-to-end checks, 21 regression tests, successful Host/WPF builds, and independent Claude focused re-review PASS. The source remains an unpublished implementation WIP; this operational document is not a product release or production-security acceptance.
+The candidate `Terminal-20261218-a5e30054` completed an actual Codex READY probe, a one-file Python implementation, pinned compile/behaviour checks and independent Claude Code review (PASS, Read/Glob/Grep, zero MCP servers). One exact local grant covered the complete run; three of five authorized agent invocations were consumed, with zero intermediate approvals and no correction. The Host, rather than Codex using filesystem tools, applied the validated and reviewed file. Correction and re-review were tested in simulation. The handoff records 81 .NET tests, 37 worker end-to-end checks, seven goal checks, five terminal checks and 20 release-channel checks, plus independent source review and focused re-review PASS. This is bounded qualification evidence, not proof of arbitrary repository editing, native interactive /goal support, general unattended execution or Git finalization. Client-observed model identity is not independent backend identity or effective-effort attestation.
 
-The Drive command/report round trip has been demonstrated using disposable repositories. Subsequent supervised candidates have reported dedicated ChatGPT login, local exact-operation approval, Windows Terminal profiles and a stable launcher. Native READY attempts ended UNKNOWN; successful native model execution and the native implementation/review round trip are not yet qualified. Automatic GitHub polling and native session steering remain unqualified or unimplemented. Side-by-side stable/candidate/development version selection is an architecture requirement under development, not an established operational capability. Do not claim real engineering work was performed by the simulator or use an unqualified candidate for operational project writes.
+### Release selection and startup
 
-### Start a terminal for each project
-
-For the accepted offline Windows checkpoint, the fallback startup command is:
+Use Windows Terminal profiles or the installed launcher with explicit project and release selection, for example:
 
 ```powershell
-$q = Join-Path $env:LOCALAPPDATA 'DevBridge\QuickStart-96959704'
-$worker = Join-Path $q 'app\DevBridge.Host.dll'
-$profiles = Join-Path $q 'projects.json'
-dotnet $worker watch <project-id> $profiles --simulate
+devbridge watch lps --channel stable
+devbridge watch devbridge --channel stable
+devbridge watch native-demo --channel candidate
+devbridge watch native-demo --channel development
+devbridge watch native-demo --version Terminal-20261218-a5e30054
 ```
 
-Replace `<project-id>` with the exact ID in the project's local profile. Verify the installation and configured profile before use; paths above are checkpoint-specific, not a universal installer. `--simulate` registers deterministic in-process fixtures, not real Codex or Claude. Without it, the current worker is request-only: native reads are BLOCKED and native writes remain PENDING_APPROVAL. Do not switch an existing journal/outbox between modes. Each project's runtime, inbox and outbox must remain distinct.
+The verified installation retains stable `Terminal-20261218-6aeab094` (simulation for operational projects), candidate `Terminal-20261218-a5e30054` (bounded Native Demo), and development `Terminal-20261218-5ba3789f`. Do not infer native authority from installation or channel selection. Each running process pins its immutable build; repository, inbox and journal leases span versions. Use separate qualification checkouts, transports and state. Verify journal-schema compatibility before changing releases. Promotion and rollback require explicit operator action; stable was not promoted in the qualification.
 
-Later terminal candidates report the launcher `devbridge watch <project-id>` and named Windows Terminal profiles. Verify the active installation, project mapping, release selection and mode before relying on them. Only use a supervised qualification profile within its approved scope. A launcher or an authenticated profile alone does not establish native qualification.
+The current candidate supports bounded goal proposals with declared input/output files, fixed validation commands and an isolated reviewer view. Its local policy requires exact objective matching, declared file paths, resource limits and a standalone clone for qualification. Git operations are identity inspection only. The previous grant is consumed; a fresh matching policy/grant is needed for additional native work. Operational projects retain simulation until separately configured and qualified. The older offline QuickStart remains available; do not silently change modes or replay old requests.
 
 ### Project transport
 
@@ -119,7 +122,7 @@ Keep one worker process per configured repository. Workers in separate repositor
 
 ### Implemented command contract v1
 
-The worker consumes UTF-8 JSON files named exactly `<commandId>.json`. Use a new lowercase 32-hex nonempty GUID for each command; START also uses a new run ID. The START job ID is its command ID. The schema is closed; do not add fields.
+The worker consumes UTF-8 JSON files named exactly `<commandId>.json`. Use a new lowercase 32-hex nonempty GUID for each command; START and GOAL create new runs. Their job ID is the command ID. The schema is closed; do not add fields.
 
 ```json
 {
@@ -139,19 +142,20 @@ The worker consumes UTF-8 JSON files named exactly `<commandId>.json`. Use a new
 }
 ```
 
-The example is illustrative: substitute real IDs, the actual issue, configured profile and UTC timestamps. Use no more than 64 KiB of input, 16,000 UTF-16 prompt code units, and a seven-day validity window; use a shorter window when appropriate. Supported actors are codex and claude, permission modes are read_only and workspace_write. Actor/model/effort must exactly match the project profile. Do not include secrets in the prompt: it is exported verbatim and the pattern filter is not a general secret detector.
+For a qualified goal-capable worker, use action GOAL, actor codex, permissionMode workspace_write and the exact objective permitted by the installed local goal policy. The packet does not itself supply authority or invoke an interactive Codex /goal. For the historical START example, substitute real IDs, the actual issue, configured profile and UTC timestamps. Use no more than 64 KiB of input, 16,000 UTF-16 prompt code units, and a seven-day validity window; use a shorter window when appropriate. Supported actors are codex and claude, permission modes are read_only and workspace_write. Actor/model/effort must exactly match the project profile. Do not include secrets in the prompt: it is exported verbatim and the pattern filter is not a general secret detector.
 
 Supported actions:
 
 | Action | Behavior |
 | --- | --- |
-| START | Create a unique run. |
+| GOAL | Submit a fresh bounded goal to a compatible goal-capable worker under its local policy. |
+| START | Create a unique run on a compatible historical worker. |
 | STATUS | Read durable state for an exact target. |
 | CANCEL | Request cancellation of an exact target. |
 | STEER_NEXT | Queue a new operation after a successful parent; not native live-session injection. |
 | REVIEW | Request a synthetic review of a completed Codex operation, actor claude, permission read_only. |
 
-For every non-START action use a fresh commandId, the target's existing runId and issue, and `targetJobId` containing its exact job ID. STATUS and CANCEL may use an empty prompt. A Drive file or GitHub Issue is a request, not execution authority.
+For actions other than START and GOAL use a fresh commandId, the target's existing runId and issue, and `targetJobId` containing its exact job ID. STATUS and CANCEL may use an empty prompt. A Drive file or GitHub Issue is a request, not execution authority.
 
 Terminal controls currently supported:
 
@@ -162,21 +166,21 @@ cancel RUN_ID JOB_ID
 quit
 ```
 
-Approval is accepted only in simulation mode for the exact held fixture job. It never grants real native write authority.
+Historical terminal commands remain available on compatible releases. Goal-capable terminal controls: P displays the pending scope, Y approves the entire manual goal, N declines it and Q exits when safe. A qualified standing local policy admits matching goals without keystrokes. No incoming packet may grant or enlarge authority.
 
 ### Read reports
 
 Find the exact run under the configured `outbox/<runId>/`. Follow-up and control operations use `operations/<jobId>/`. Active status is published under `snapshots/` as immutable versioned JSON; the terminal `status.json`, `run.md`, `prompt.md`, `response.md`, `evidence.json` and `SHA256SUMS` form the final artifact set. Verify their hashes and identities; the manifest is the completion marker, not evidence that cloud sync has finished. Read the actual artifacts via the connector.
 
-A synthetic COMPLETED report is fixture evidence only. Distinguish it from native execution and real independent source review. No automatic replay after UNKNOWN; undispatched queued jobs become BLOCKED on recovery. Report delivery retries preserve exact bytes. Malformed commands may produce only terminal feedback; source loss, expiry, capacity and storage faults may require operator reconciliation.
+A synthetic COMPLETED report is fixture evidence only. Distinguish it from native execution and real independent source review. No automatic replay after UNKNOWN. An authorized, undispatched goal checkpoint may resume under its recorded build, policy and repository binding; historical queued jobs follow their original recovery contract. UNKNOWN goals require evidence reconciliation before fresh admissions. Report delivery retries preserve exact bytes. Malformed commands may produce only terminal feedback; source loss, expiry, capacity and storage faults may require operator reconciliation.
 
 ### Development tracking
 
 - [Issue #1](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/1) and [PR #2](https://github.com/mmarkussen/chatgpt-local-dev-bridge/pull/2): Host/WPF preview.
-- [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3): broader ChatGPT-first control plane, native execution authority still blocked.
+- [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3): broader ChatGPT-first control plane; bounded native qualification accepted, general project execution and Git finalization outstanding.
 - [Issue #4](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/4): reusable QuickStart worker.
 
-Continue with actual interactive Codex /goal and Codex-coordinated Claude review for real engineering tasks until the corresponding automated worker execution path is separately qualified. Provide one complete manual handoff only when direct qualified dispatch is unavailable. Do not claim a native job has been started merely because a command file exists.
+Use the qualified GOAL path only within its demonstrated scope. Continue with actual interactive Codex /goal and Codex-coordinated Claude review for real engineering tasks outside that scope until the corresponding worker execution path is qualified. Provide one complete manual handoff only when direct qualified dispatch is unavailable. Do not claim a native job has been started merely because a command file exists.
 
 ## 6. Chat shorthand
 
