@@ -1,6 +1,6 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.5.0**  
+Version: **0.6.0**  
 Updated: 2026-12-18  
 Status: **Offline QuickStart operational; supervised native qualification pending.**
 
@@ -159,36 +159,40 @@ Continue with actual interactive Codex /goal and Codex-coordinated Claude review
 
 ## 6. Chat shorthand
 
-- `continue`: Recover the existing project/goal from durable sources using the procedure below, then resume authorized coordination. Do not create a duplicate run.
-- `update`: Primary state-aware coordination command. Retrieve the latest available status and evidence, then take the appropriate authorized action according to the state-aware procedure below. If execution is finished, automatically perform the same verification and acceptance workflow as `done`; never require the user to type `done` separately.
-- `done`: Shortcut for the completion-verification workflow of `update`. Retrieve the final report and independently verify available evidence. Return ACCEPT, REQUIRED CORRECTION, BLOCKED, or INCOMPLETE/UNKNOWN as appropriate. Do not assume completion or success merely because the user typed `done`.
-- `prompt`: Produce the next bounded, ready-to-paste Codex goal with the complete selected execution profile, Codex-coordinated Claude review instructions where required, and authority limits. Use actual /goal in the compatible interactive session. If the operator has authorized direct execution and the path is qualified, use it instead of requiring a manual copy/paste.
+Use the `!` prefix for unambiguous DevBridge coordination commands in ChatGPT. These are bootstrap-defined conversational conventions, not registered ChatGPT slash commands. Recognize a command when it is explicitly entered as a command, not merely mentioned in ordinary prose, code or quoted material. Existing standalone unprefixed `continue`, `update`, `done` and `prompt` remain backward-compatible aliases. Do not interpret Codex's native `/goal` as a DevBridge command.
+
+- `!continue`: Recover the existing project/goal from durable sources using the procedure below, then resume authorized coordination. Do not create a duplicate run.
+- `!update`: Primary state-aware coordination command. Retrieve the latest available status and evidence, then take the appropriate authorized action according to the state-aware procedure below. If execution is finished, automatically perform the same verification and acceptance workflow as `!done`; never require the user to type `!done` separately.
+- `!done`: Shortcut for the completion-verification workflow of `!update`. Retrieve the final report and independently verify available evidence. Return ACCEPT, REQUIRED CORRECTION, BLOCKED, or INCOMPLETE/UNKNOWN as appropriate. Do not assume completion or success merely because the user typed `!done`.
+- `!prompt`: Produce the next bounded, ready-to-paste Codex goal with the complete selected execution profile, Codex-coordinated Claude review instructions where required, and authority limits. Use actual /goal in the compatible interactive session. If the operator has authorized direct execution and the path is qualified, use it instead of requiring a manual copy/paste.
+- `!status`: Read-only status inspection. Retrieve current goal/run status and summarize progress, blockers and final verdict if already recorded. Do not initiate review, corrections, dispatch, or other state-changing actions.
+- `!help`: Display the available DevBridge commands and their meanings, including the distinction between `!status` and `!update`. No execution side effects.
 - Steering: Bind the new instruction to a known run/job. Clearly distinguish queued next-operation steering from verified native live-session steering.
 
 Use the active run explicitly identified in the project conversation. If multiple jobs are plausible, resolve the intended RunId before any action that changes state.
 
 ### State-aware update — mandatory
 
-The user should not have to know whether a worker is still running or has finished. On `update`, resolve the exact project, goal and run, retrieve current reports/snapshots through the available connectors, and reconcile their freshness and identity. The following are semantic categories, not new worker protocol states:
+The user should not have to know whether a worker is still running or has finished. On `!update`, resolve the exact project, goal and run, retrieve current reports/snapshots through the available connectors, and reconcile their freshness and identity. The following are semantic categories, not new worker protocol states:
 
 | Observed state | Required coordination action |
 | --- | --- |
 | RECEIVED / QUEUED / RUNNING / REVIEWING | Summarize meaningful progress, requested/observed models, review progress, and blockers. Do not start duplicate work. |
 | PENDING_APPROVAL | Identify the exact missing authorization. Reuse an existing valid goal/project authorization where the qualified mechanism permits it; ask only when required. |
-| COMPLETED / final report available | Automatically execute the `done` workflow: retrieve reports, verify available checksums, identities, validation receipts, reviewer findings, scope and Git state. Determine acceptance; successful process exit alone is insufficient. |
+| COMPLETED / final report available | Automatically execute the `!done` workflow: retrieve reports, verify available checksums, identities, validation receipts, reviewer findings, scope and Git state. Determine acceptance; successful process exit alone is insufficient. |
 | Required review or correction outstanding | Coordinate the required independent Claude review through Codex, or focused correction and re-review, within the existing goal and authorization. |
 | FAILED / UNKNOWN | Inspect diagnostics and evidence, distinguish proven failure from uncertain effects, and reconcile repository and execution state. Never automatically replay an UNKNOWN operation or reuse consumed authority. |
 | BLOCKED | Resolve routine blockers autonomously within existing authority; ask the user only for a material decision, required new approval, or blocker that cannot otherwise be resolved. |
 | CANCELLED | Inspect cancellation outcome and effects; do not silently restart cancelled work. |
 | ACCEPTED (architecture decision, not worker state) | Continue the next necessary task within the authorized goal/project policy through a qualified path. If no further work is authorized or needed, report completion or the specific next decision. |
 
-For terminal outcomes, provide the same concise summary, evidence-based verdict, findings and limitations as `done`. A terminal run may still require correction or review. Continue authorized coordination rather than treating every terminal status as the end of the goal.
+For terminal outcomes, provide the same concise summary, evidence-based verdict, findings and limitations as `!done`. A terminal run may still require correction or review. Continue authorized coordination rather than treating every terminal status as the end of the goal.
 
-Use actual Codex /goal where supported, choose appropriate models/effort, and have Codex coordinate required Claude review. When direct execution is unavailable or unqualified, provide the next bounded goal prompt rather than claiming dispatch. Neither `update` nor `done` grants new execution, Git, deployment or promotion authority. Avoid duplicate dispatch, preserve existing approvals and honor expiry and scope. If state is stale or unavailable, disclose this instead of inventing progress. Do not wait for an additional user message merely to perform completion verification.
+Use actual Codex /goal where supported, choose appropriate models/effort, and have Codex coordinate required Claude review. When direct execution is unavailable or unqualified, provide the next bounded goal prompt rather than claiming dispatch. Neither `!update` nor `!done` grants new execution, Git, deployment or promotion authority. Avoid duplicate dispatch, preserve existing approvals and honor expiry and scope. If state is stale or unavailable, disclose this instead of inventing progress. Do not wait for an additional user message merely to perform completion verification.
 
 ### Continue in a new ChatGPT conversation — mandatory recovery procedure
 
-ChatGPT is a replaceable coordinator, not the authoritative store of project or execution state. The user may open a new conversation in the same ChatGPT Project and say `continue`, including after reaching the conversation length limit. Do not require the user to reconstruct the previous conversation.
+ChatGPT is a replaceable coordinator, not the authoritative store of project or execution state. The user may open a new conversation in the same ChatGPT Project and say `!continue`, including after reaching the conversation length limit. Do not require the user to reconstruct the previous conversation.
 
 1. Read the current shared bootstrap and the project-specific instructions. Resolve the exact repository, project ID, approved AEP version, and configured private Drive locations from project context. Use the connected tools rather than asking the operator for information already available.
 2. Read the relevant open GitHub issues, material architecture decisions, recent commits, branches and pull requests. Retrieve the latest matching Drive handoffs, run reports, status snapshots, review findings and test receipts. If persistent project state is implemented and configured, read it first as a discovery index and reconcile it with the underlying evidence.
