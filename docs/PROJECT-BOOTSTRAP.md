@@ -1,6 +1,6 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.4.0**  
+Version: **0.5.0**  
 Updated: 2026-12-18  
 Status: **Offline QuickStart operational; supervised native qualification pending.**
 
@@ -160,12 +160,31 @@ Continue with actual interactive Codex /goal and Codex-coordinated Claude review
 ## 6. Chat shorthand
 
 - `continue`: Recover the existing project/goal from durable sources using the procedure below, then resume authorized coordination. Do not create a duplicate run.
-- `update`: Read the latest available status for the selected run. Summarize progress, requested/observed model, review status, and blockers. Do not start a new job.
-- `done`: Retrieve the final report and independently verify the available evidence. Return ACCEPT, REQUIRED CORRECTION, BLOCKED, or INCOMPLETE/UNKNOWN as appropriate. Do not assume the run succeeded.
+- `update`: Primary state-aware coordination command. Retrieve the latest available status and evidence, then take the appropriate authorized action according to the state-aware procedure below. If execution is finished, automatically perform the same verification and acceptance workflow as `done`; never require the user to type `done` separately.
+- `done`: Shortcut for the completion-verification workflow of `update`. Retrieve the final report and independently verify available evidence. Return ACCEPT, REQUIRED CORRECTION, BLOCKED, or INCOMPLETE/UNKNOWN as appropriate. Do not assume completion or success merely because the user typed `done`.
 - `prompt`: Produce the next bounded, ready-to-paste Codex goal with the complete selected execution profile, Codex-coordinated Claude review instructions where required, and authority limits. Use actual /goal in the compatible interactive session. If the operator has authorized direct execution and the path is qualified, use it instead of requiring a manual copy/paste.
 - Steering: Bind the new instruction to a known run/job. Clearly distinguish queued next-operation steering from verified native live-session steering.
 
 Use the active run explicitly identified in the project conversation. If multiple jobs are plausible, resolve the intended RunId before any action that changes state.
+
+### State-aware update — mandatory
+
+The user should not have to know whether a worker is still running or has finished. On `update`, resolve the exact project, goal and run, retrieve current reports/snapshots through the available connectors, and reconcile their freshness and identity. The following are semantic categories, not new worker protocol states:
+
+| Observed state | Required coordination action |
+| --- | --- |
+| RECEIVED / QUEUED / RUNNING / REVIEWING | Summarize meaningful progress, requested/observed models, review progress, and blockers. Do not start duplicate work. |
+| PENDING_APPROVAL | Identify the exact missing authorization. Reuse an existing valid goal/project authorization where the qualified mechanism permits it; ask only when required. |
+| COMPLETED / final report available | Automatically execute the `done` workflow: retrieve reports, verify available checksums, identities, validation receipts, reviewer findings, scope and Git state. Determine acceptance; successful process exit alone is insufficient. |
+| Required review or correction outstanding | Coordinate the required independent Claude review through Codex, or focused correction and re-review, within the existing goal and authorization. |
+| FAILED / UNKNOWN | Inspect diagnostics and evidence, distinguish proven failure from uncertain effects, and reconcile repository and execution state. Never automatically replay an UNKNOWN operation or reuse consumed authority. |
+| BLOCKED | Resolve routine blockers autonomously within existing authority; ask the user only for a material decision, required new approval, or blocker that cannot otherwise be resolved. |
+| CANCELLED | Inspect cancellation outcome and effects; do not silently restart cancelled work. |
+| ACCEPTED (architecture decision, not worker state) | Continue the next necessary task within the authorized goal/project policy through a qualified path. If no further work is authorized or needed, report completion or the specific next decision. |
+
+For terminal outcomes, provide the same concise summary, evidence-based verdict, findings and limitations as `done`. A terminal run may still require correction or review. Continue authorized coordination rather than treating every terminal status as the end of the goal.
+
+Use actual Codex /goal where supported, choose appropriate models/effort, and have Codex coordinate required Claude review. When direct execution is unavailable or unqualified, provide the next bounded goal prompt rather than claiming dispatch. Neither `update` nor `done` grants new execution, Git, deployment or promotion authority. Avoid duplicate dispatch, preserve existing approvals and honor expiry and scope. If state is stale or unavailable, disclose this instead of inventing progress. Do not wait for an additional user message merely to perform completion verification.
 
 ### Continue in a new ChatGPT conversation — mandatory recovery procedure
 
