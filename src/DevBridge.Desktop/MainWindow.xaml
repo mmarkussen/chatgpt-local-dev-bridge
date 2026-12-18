@@ -49,6 +49,7 @@
             <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="10" Margin="0,0,8,0">
                 <DockPanel>
                     <TextBlock Text="Projects" DockPanel.Dock="Top" FontSize="17" FontWeight="SemiBold" Margin="6"/>
+                    <Button DockPanel.Dock="Top" Content="All active projects" Click="AllJobs_Click" Margin="4,0,4,8"/>
                     <TextBlock DockPanel.Dock="Bottom" Text="Multiple projects can run concurrently; jobs in one project are serialized."
                                TextWrapping="Wrap" Foreground="#64748B" Margin="6,12,6,6"/>
                     <ListBox x:Name="ProjectsList" DisplayMemberPath="Name" SelectionChanged="Projects_SelectionChanged"

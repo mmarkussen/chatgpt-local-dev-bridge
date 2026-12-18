@@ -64,13 +64,18 @@ public partial class MainWindow : Window
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ApiKeyBox.Password);
         var projects = await ApiAsync<List<ProjectView>>(HttpMethod.Get, "api/projects");
         ProjectsList.ItemsSource = projects;
-        if (projects.Count > 0) ProjectsList.SelectedIndex = 0;
+        ProjectsList.SelectedIndex = -1; // Default to the cross-project overview.
         StatusText.Text = "Connected to the local bridge. Prompts require explicit Start.";
         await RefreshJobsAsync();
     });
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await Guard(RefreshJobsAsync);
     private async void Projects_SelectionChanged(object sender, SelectionChangedEventArgs e) => await Guard(RefreshJobsAsync);
+    private async void AllJobs_Click(object sender, RoutedEventArgs e)
+    {
+        ProjectsList.SelectedIndex = -1;
+        await Guard(RefreshJobsAsync);
+    }
 
     private async Task RefreshJobsAsync()
     {
@@ -84,6 +89,10 @@ public partial class MainWindow : Window
             JobsList.ItemsSource = list;
             JobsList.SelectedItem = list.FirstOrDefault(x => x.Id == selected);
             if (Job is not null) ShowJob(Job);
+            var active = _cachedJobs.Count(x => x.State is "running" or "queued");
+            StatusText.Text = "Jobs: " + _cachedJobs.Count + ", active: " + active +
+                " across " + _cachedJobs.Select(x => x.Repository).Distinct(StringComparer.OrdinalIgnoreCase).Count() +
+                " projects. Selected filter: " + (Project?.Name ?? "all");
         }
         finally { _refreshing = false; }
     }
@@ -197,6 +206,7 @@ public partial class MainWindow : Window
         DateTimeOffset CreatedAt, DateTimeOffset? StartedAt, DateTimeOffset? CompletedAt,
         int? ExitCode, bool TimedOut, string StdOut, string StdErr, string? Model, string? Effort)
     {
-        public string Label => State.PadRight(10) + " " + Agent.PadRight(6) + " " + Id[..Math.Min(8, Id.Length)];
+        public string Label => State.PadRight(10) + " " + Repository.PadRight(15) + " " +
+            Agent.PadRight(6) + " " + Id[..Math.Min(8, Id.Length)];
     }
 }
