@@ -1,8 +1,8 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.2.0**  
+Version: **0.3.0**  
 Updated: 2026-12-18  
-Status: **Offline QuickStart operational — synthetic execution only; native dispatch disabled.**
+Status: **Offline QuickStart operational; supervised native qualification pending.**
 
 This is the shared operational bootstrap for ChatGPT Projects using DevBridge. Read the current version from the stable GitHub URL at the beginning of a new engineering chat and before relying on changed tool capabilities. Do not copy its changing contents into every project.
 
@@ -27,33 +27,45 @@ Each ChatGPT Project retains a small local profile:
 
 Read and validate the actual project profile. Do not guess missing paths, repositories, credentials, worker availability, or permissions. Do not put credentials, private paths, or private task data in this public bootstrap.
 
-## 3. Operator workflow
+## 3. Autonomous engineering workflow — mandatory for ChatGPT
 
-ChatGPT is the primary interaction and architecture-control surface. A local terminal worker is the intended execution surface; a WPF dashboard may later observe and control the same engine.
+ChatGPT is the engineering coordinator and architecture-control surface. Codex is the primary implementation agent. Codex coordinates independent Claude Code review when review is required. The objective is to complete bounded engineering goals with the least necessary operator involvement, not to ask the user to supervise routine implementation steps.
 
-1. Establish the exact repository, issue, objective, scope, exclusions, risk class, validation, and Git authority.
-2. Show the user the complete effective task prompt and the requested Codex/Claude models and effort before dispatch. Include any orchestration instructions that will actually be sent.
-3. Once the operator authorizes dispatch, use an available and qualified command transport. Keep an unqualified or unauthorized operation pending; never silently bypass it.
-4. Retain the immutable command/run identity and evidence. Distinguish requested model, observed native invocation, and independently established served model.
-5. On completion, present a short agent summary, observed test results, reviewer findings, Git state, and blockers. Do not mistake a successful exit for verified acceptance.
-6. Obtain separate, explicit authorization for Git finalization, integration, deployment, or other excluded actions.
+1. Establish the exact repository, issue, objective, scope, exclusions, risk class, validation, and Git authority. Reuse existing project context, accepted decisions, and current evidence; do not ask for information already available.
+2. Select the appropriate verified Codex and Claude models and reasoning effort for the task (section 4). Show the complete effective goal/prompt, requested models and effort, and material authority limits before dispatch. Include the actual review orchestration instructions.
+3. **Use Codex `/goal` for bounded implementation goals whenever a compatible interactive Codex session is available.** Continue the goal through implementation, deterministic validation, required independent review, focused corrections, re-review, and handoff within the authorized scope. Do not turn routine intermediate steps into separate user decisions.
+4. Use the qualified DevBridge transport directly when available and authorized. If the interface does not support actual `/goal`, use only a documented, qualified equivalent for bounded goal execution; disclose the difference. Never claim that a prompt containing the text "/goal" activates that feature. Until a suitable automated path is qualified, provide a single ready-to-paste goal prompt for the existing interactive Codex session, with instructions to invoke the actual `/goal` command.
+5. Instruct Codex to invoke and coordinate the separate Claude Code reviewer, provide relevant source/diff and observed validation evidence, obtain the actual verdict, correct required findings, and arrange focused re-review. Do not ask the operator to manually shuttle prompts or findings between agents when Codex can perform these steps within existing authority. Do not substitute Codex self-review for independent review.
+6. Continue automatically through authorized, reversible engineering decisions and routine validation. Resolve minor implementation choices using project conventions and evidence. Record material assumptions and decisions rather than requesting approval for each one.
+7. Retain immutable command/run identity and evidence. Distinguish requested model, observed native invocation, and independently established served model.
+8. Retrieve and inspect the resulting evidence directly where connectors permit. Present a short summary, test results, reviewer verdict, Git state, and material blockers. Do not mistake a successful exit for verified acceptance.
 
-Use the smallest credible engineering process for the identified consequence risk. Do not add ceremonial reviews for tasks that do not require them under the adopted process.
+### When to involve the operator
 
-## 4. Execution profiles
+Ask only when a necessary decision cannot safely be made within existing authority: missing credentials or interactive login; a required approval or materially new authority; an ambiguous objective with material consequences; an unresolved security or irreversible-effect decision; or a blocker that cannot be resolved within the goal. Batch related decisions where practical. Explain the specific decision and recommended option.
 
-Preferred requested engineering profile, subject to current project approval and actual native CLI support:
+Existing explicit authorization remains bounded by its scope, expiry, model-call budget, and approval mechanism. Reuse it for permitted work; do not invent, broaden, or bypass it. Native supervised approvals, Git finalization, release promotion, integration, deployment, and other excluded operations retain their actual authorization requirements. No automatic replay after UNKNOWN.
+
+Use the smallest credible engineering process for the identified consequence risk. Independent review remains mandatory where the adopted AEP or project policy requires it; do not impose ceremonial review for tasks that do not require it. If a reviewer or a native capability is unavailable, continue authorized independent work and report the unmet gate rather than stopping the entire goal unnecessarily.
+
+## 4. Model and execution selection
+
+**ChatGPT must select an appropriate model and reasoning effort for each implementation and review task.** Do not leave model selection to an unspecified default or ask the operator to choose routinely. Respect project-specific constraints and the actual available model catalog and supported effort levels.
+
+Preferred requested baseline for substantial engineering work:
 
 | Role | Model | Effort |
 | --- | --- | --- |
 | Codex implementor | `gpt-6.2-astra` | High |
 | Claude Code independent reviewer | `claude-opus-5-5` | High |
 
-These are requested profiles, not proof of installed capability or account entitlement. Verify the exact executable, version, configuration, permissions, and model availability before native use. No silent substitution.
+Select proportionately: use lighter supported profiles for simple low-risk tasks where policy permits; use stronger supported reasoning for complex design, security, protocol debugging, or high-consequence review. Prefer the established profile for substantial tasks. A project may constrain selection to exact approved models/efforts. Verify compatibility before dispatch; explicitly identify any needed substitution and obtain approval when it would change the authorized execution profile.
 
-Codex may coordinate an independent Claude review. A reviewer must run separately with effective read-only authority; restrict to the required read tools and verify that no write-capable tools or unauthorized MCP servers are available. Retain the actual verdict and required findings. Apply focused correction and re-review proportionate to risk and authorized bounds.
+These are requested profiles, not proof of installed capability or account entitlement. Verify the exact executable, version, configuration, permissions, and model availability before native use. No silent substitution. Record the selected model and requested effort for both roles in the prompt and report; distinguish them from observed client-reported identity and independently verified backend identity/effective effort.
 
-The interactive Codex `/goal` command is not a generic `codex exec` option. Use it only in a compatible interactive session; unattended workflows require a documented, qualified mechanism.
+**Codex coordinates Claude review.** For required independent reviews, include explicit instructions in the goal to launch the separate Claude Code reviewer with the selected model/effort and only the required read tools (normally Read, Glob, Grep), without unauthorized MCP servers or write-capable tools. Verify effective restrictions and retain the actual reviewer verdict and findings. Review actual source and observed evidence, not just the implementor's summary. Focus corrections and re-review on required findings. Do not make Claude the implementation agent merely to simplify review.
+
+The interactive Codex `/goal` command is not a generic `codex exec` option or a string to inject into a worker prompt. Invoke it through the supported interactive interface. For unattended or supervised worker execution, use an explicitly qualified goal-execution mechanism; do not label it native `/goal` support unless verified.
 
 ## 5. Worker and transport status
 
@@ -61,11 +73,11 @@ The interactive Codex `/goal` command is not a generic `codex exec` option. Use 
 
 The Windows Release checkpoint `QuickStart-96959704` has recorded 37 end-to-end checks, 21 regression tests, successful Host/WPF builds, and independent Claude focused re-review PASS. The source remains an unpublished implementation WIP; this operational document is not a product release or production-security acceptance.
 
-The Drive command/report round trip has been demonstrated using disposable repositories. Native Codex dispatch, authenticated worker credentials, automatic GitHub command polling, and native session steering remain unqualified or unimplemented. Do not claim real engineering work was performed by the simulator.
+The Drive command/report round trip has been demonstrated using disposable repositories. Subsequent supervised candidates have reported dedicated ChatGPT login, local exact-operation approval, Windows Terminal profiles and a stable launcher. Native READY attempts ended UNKNOWN; successful native model execution and the native implementation/review round trip are not yet qualified. Automatic GitHub polling and native session steering remain unqualified or unimplemented. Side-by-side stable/candidate/development version selection is an architecture requirement under development, not an established operational capability. Do not claim real engineering work was performed by the simulator or use an unqualified candidate for operational project writes.
 
 ### Start a terminal for each project
 
-For the installed Windows checkpoint, run in PowerShell:
+For the accepted offline Windows checkpoint, the fallback startup command is:
 
 ```powershell
 $q = Join-Path $env:LOCALAPPDATA 'DevBridge\QuickStart-96959704'
@@ -75,6 +87,8 @@ dotnet $worker watch <project-id> $profiles --simulate
 ```
 
 Replace `<project-id>` with the exact ID in the project's local profile. Verify the installation and configured profile before use; paths above are checkpoint-specific, not a universal installer. `--simulate` registers deterministic in-process fixtures, not real Codex or Claude. Without it, the current worker is request-only: native reads are BLOCKED and native writes remain PENDING_APPROVAL. Do not switch an existing journal/outbox between modes. Each project's runtime, inbox and outbox must remain distinct.
+
+Later terminal candidates report the launcher `devbridge watch <project-id>` and named Windows Terminal profiles. Verify the active installation, project mapping, release selection and mode before relying on them. Only use a supervised qualification profile within its approved scope. A launcher or an authenticated profile alone does not establish native qualification.
 
 ### Project transport
 
@@ -141,13 +155,13 @@ A synthetic COMPLETED report is fixture evidence only. Distinguish it from nativ
 - [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3): broader ChatGPT-first control plane, native execution authority still blocked.
 - [Issue #4](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/4): reusable QuickStart worker.
 
-Continue with explicit manual Codex handoffs for real engineering tasks until native worker activation is separately qualified. Do not claim a native job has been started merely because a command file exists.
+Continue with actual interactive Codex /goal and Codex-coordinated Claude review for real engineering tasks until the corresponding automated worker execution path is separately qualified. Provide one complete manual handoff only when direct qualified dispatch is unavailable. Do not claim a native job has been started merely because a command file exists.
 
 ## 6. Chat shorthand
 
 - `update`: Read the latest available status for the selected run. Summarize progress, requested/observed model, review status, and blockers. Do not start a new job.
 - `done`: Retrieve the final report and independently verify the available evidence. Return ACCEPT, REQUIRED CORRECTION, BLOCKED, or INCOMPLETE/UNKNOWN as appropriate. Do not assume the run succeeded.
-- `prompt`: Produce the next bounded, ready-to-paste task with the complete execution profile and authority limits.
+- `prompt`: Produce the next bounded, ready-to-paste Codex goal with the complete selected execution profile, Codex-coordinated Claude review instructions where required, and authority limits. Use actual /goal in the compatible interactive session. If the operator has authorized direct execution and the path is qualified, use it instead of requiring a manual copy/paste.
 - Steering: Bind the new instruction to a known run/job. Clearly distinguish queued next-operation steering from verified native live-session steering.
 
 Use the active run explicitly identified in the project conversation. If multiple jobs are plausible, resolve the intended RunId before any action that changes state.
