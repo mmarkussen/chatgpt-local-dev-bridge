@@ -1,6 +1,6 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.6.0**  
+Version: **0.7.0**  
 Updated: 2026-12-18  
 Status: **Offline QuickStart operational; supervised native qualification pending.**
 
@@ -189,6 +189,16 @@ The user should not have to know whether a worker is still running or has finish
 For terminal outcomes, provide the same concise summary, evidence-based verdict, findings and limitations as `!done`. A terminal run may still require correction or review. Continue authorized coordination rather than treating every terminal status as the end of the goal.
 
 Use actual Codex /goal where supported, choose appropriate models/effort, and have Codex coordinate required Claude review. When direct execution is unavailable or unqualified, provide the next bounded goal prompt rather than claiming dispatch. Neither `!update` nor `!done` grants new execution, Git, deployment or promotion authority. Avoid duplicate dispatch, preserve existing approvals and honor expiry and scope. If state is stale or unavailable, disclose this instead of inventing progress. Do not wait for an additional user message merely to perform completion verification.
+
+### Automated update coordination
+
+Where supported, use a scheduled or event-triggered ChatGPT task to invoke the state-aware update procedure without waiting for the user to type `!update`. Resolve the exact authorized project and durable sources in the saved task instructions. Do not rely on conversation history or access to uploaded project attachments.
+
+Start with read-only observation, evidence verification and next-action planning. Notify only for material progress, completion, new findings, blockers or necessary decisions; suppress repetitive unchanged-status notifications. Use durable identities and revisions to reconcile repeated or missed events. Do not equate task creation with a successful scheduled run or verified connector access.
+
+A DevBridge-only hourly pilot monitor has been configured. Its end-to-end scheduled execution remains to be verified. Event-driven activation and automatic command publication/native continuation are tracked under Issue #3 and are not yet qualified. Never infer that a webhook can wake ChatGPT or that another project is automatically monitored.
+
+Automatic continuation beyond observation requires a separately qualified transport and existing explicit goal/project authority. Preserve the same deduplication, expiry, UNKNOWN/no-replay, review, Git and promotion boundaries as interactive coordination. A scheduled trigger does not grant execution authority. If a capability is unavailable, report the limitation and provide the next bounded goal prompt when useful.
 
 ### Continue in a new ChatGPT conversation — mandatory recovery procedure
 
