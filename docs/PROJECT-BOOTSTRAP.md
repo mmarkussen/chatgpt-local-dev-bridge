@@ -1,8 +1,8 @@
 # AEP / DevBridge — Project Bootstrap
 
-Version: **0.1.0**  
+Version: **0.2.0**  
 Updated: 2026-12-18  
-Status: **Development — native worker execution is not yet qualified.**
+Status: **Offline QuickStart operational — synthetic execution only; native dispatch disabled.**
 
 This is the shared operational bootstrap for ChatGPT Projects using DevBridge. Read the current version from the stable GitHub URL at the beginning of a new engineering chat and before relying on changed tool capabilities. Do not copy its changing contents into every project.
 
@@ -57,21 +57,91 @@ The interactive Codex `/goal` command is not a generic `codex exec` option. Use 
 
 ## 5. Worker and transport status
 
-The intended interface is one terminal per configured project, such as:
+**QuickStart offline worker implemented and locally installed — synthetic execution only.**
+
+The Windows Release checkpoint `QuickStart-96959704` has recorded 37 end-to-end checks, 21 regression tests, successful Host/WPF builds, and independent Claude focused re-review PASS. The source remains an unpublished implementation WIP; this operational document is not a product release or production-security acceptance.
+
+The Drive command/report round trip has been demonstrated using disposable repositories. Native Codex dispatch, authenticated worker credentials, automatic GitHub command polling, and native session steering remain unqualified or unimplemented. Do not claim real engineering work was performed by the simulator.
+
+### Start a terminal for each project
+
+For the installed Windows checkpoint, run in PowerShell:
 
 ```powershell
-aep watch <project-id>
+$q = Join-Path $env:LOCALAPPDATA 'DevBridge\QuickStart-96959704'
+$worker = Join-Path $q 'app\DevBridge.Host.dll'
+$profiles = Join-Path $q 'projects.json'
+dotnet $worker watch <project-id> $profiles --simulate
 ```
 
-**Illustrative only until implementation, installation, and qualification are verified.**
+Replace `<project-id>` with the exact ID in the project's local profile. Verify the installation and configured profile before use; paths above are checkpoint-specific, not a universal installer. `--simulate` registers deterministic in-process fixtures, not real Codex or Claude. Without it, the current worker is request-only: native reads are BLOCKED and native writes remain PENDING_APPROVAL. Do not switch an existing journal/outbox between modes. Each project's runtime, inbox and outbox must remain distinct.
 
-- The existing DevBridge Host/WPF preview is tracked in [Issue #1](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/1) and [PR #2](https://github.com/mmarkussen/chatgpt-local-dev-bridge/pull/2).
-- The ChatGPT-first command/control work is tracked in [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3).
-- The reusable terminal-worker QuickStart is tracked in [Issue #4](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/4).
-- The latest reported development checkpoint has offline Codex executable/configuration checks and synthetic regression evidence. Authenticated worker execution remains unqualified. The Drive polling worker is under implementation; do not assume it is running or available.
-- Until a transport and worker are verified operational, use a visible, manually delivered Codex task prompt and request the exact handoff. Do not claim that a remote command has been dispatched merely because an Issue or Drive file exists.
+### Project transport
 
-Future versions of this section should state verified installation/startup commands, supported envelope versions, report locations, qualified execution profiles and limitations.
+Use the project's explicitly configured Google Drive-synced `aep/inbox` and `aep/outbox` directories; keep larger WIP handoffs separately. Resolve the actual connected Drive folder before uploading. The central bootstrap does not contain private project folder IDs or local repository paths.
+
+Keep one worker process per configured repository. Workers in separate repositories may run concurrently. Leave accepted inbox files unchanged while jobs are pending or running. The worker's SQLite journal is local and unsynced; preserve it and the matching outbox witness across restart. Never erase either to retry.
+
+### Implemented command contract v1
+
+The worker consumes UTF-8 JSON files named exactly `<commandId>.json`. Use a new lowercase 32-hex nonempty GUID for each command; START also uses a new run ID. The START job ID is its command ID. The schema is closed; do not add fields.
+
+```json
+{
+  "version": 1,
+  "commandId": "<new-guid-n>",
+  "projectId": "<configured-project-id>",
+  "issue": 4,
+  "runId": "<new-guid-n>",
+  "action": "START",
+  "actor": "codex",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "prompt": "<exact user-visible task prompt>",
+  "permissionMode": "read_only",
+  "createdAt": "<current UTC ISO-8601 timestamp>",
+  "expiresAt": "<future UTC ISO-8601 timestamp>"
+}
+```
+
+The example is illustrative: substitute real IDs, the actual issue, configured profile and UTC timestamps. Use no more than 64 KiB of input, 16,000 UTF-16 prompt code units, and a seven-day validity window; use a shorter window when appropriate. Supported actors are codex and claude, permission modes are read_only and workspace_write. Actor/model/effort must exactly match the project profile. Do not include secrets in the prompt: it is exported verbatim and the pattern filter is not a general secret detector.
+
+Supported actions:
+
+| Action | Behavior |
+| --- | --- |
+| START | Create a unique run. |
+| STATUS | Read durable state for an exact target. |
+| CANCEL | Request cancellation of an exact target. |
+| STEER_NEXT | Queue a new operation after a successful parent; not native live-session injection. |
+| REVIEW | Request a synthetic review of a completed Codex operation, actor claude, permission read_only. |
+
+For every non-START action use a fresh commandId, the target's existing runId and issue, and `targetJobId` containing its exact job ID. STATUS and CANCEL may use an empty prompt. A Drive file or GitHub Issue is a request, not execution authority.
+
+Terminal controls currently supported:
+
+```text
+approve RUN_ID JOB_ID
+steer RUN_ID JOB_ID FOLLOW_UP_PROMPT
+cancel RUN_ID JOB_ID
+quit
+```
+
+Approval is accepted only in simulation mode for the exact held fixture job. It never grants real native write authority.
+
+### Read reports
+
+Find the exact run under the configured `outbox/<runId>/`. Follow-up and control operations use `operations/<jobId>/`. Active status is published under `snapshots/` as immutable versioned JSON; the terminal `status.json`, `run.md`, `prompt.md`, `response.md`, `evidence.json` and `SHA256SUMS` form the final artifact set. Verify their hashes and identities; the manifest is the completion marker, not evidence that cloud sync has finished. Read the actual artifacts via the connector.
+
+A synthetic COMPLETED report is fixture evidence only. Distinguish it from native execution and real independent source review. No automatic replay after UNKNOWN; undispatched queued jobs become BLOCKED on recovery. Report delivery retries preserve exact bytes. Malformed commands may produce only terminal feedback; source loss, expiry, capacity and storage faults may require operator reconciliation.
+
+### Development tracking
+
+- [Issue #1](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/1) and [PR #2](https://github.com/mmarkussen/chatgpt-local-dev-bridge/pull/2): Host/WPF preview.
+- [Issue #3](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/3): broader ChatGPT-first control plane, native execution authority still blocked.
+- [Issue #4](https://github.com/mmarkussen/chatgpt-local-dev-bridge/issues/4): reusable QuickStart worker.
+
+Continue with explicit manual Codex handoffs for real engineering tasks until native worker activation is separately qualified. Do not claim a native job has been started merely because a command file exists.
 
 ## 6. Chat shorthand
 
@@ -84,7 +154,7 @@ Use the active run explicitly identified in the project conversation. If multipl
 
 ## 7. Evidence and reporting
 
-The intended handoff is a bounded `run.md`, `status.json`, exact prompt and response artifacts, test receipts, review findings, Git state, and a checksum manifest. Include project/issue/run identities, source and prompt hashes, requested model/effort, actual execution type, timestamps, outcomes, and explicit nonclaims.
+The worker handoff is a bounded `run.md`, `status.json`, exact prompt and response artifacts, test receipts, review findings, Git state, and a checksum manifest. Include project/issue/run identities, source and prompt hashes, requested model/effort, actual execution type, timestamps, outcomes, and explicit nonclaims.
 
 Show a short summary (at most five sentences) first, followed by key validation and review results. Keep full evidence available for independent inspection. Protect sensitive output and release it only to approved destinations. Local paths are not remotely readable unless the artifacts have actually been uploaded or synced.
 
