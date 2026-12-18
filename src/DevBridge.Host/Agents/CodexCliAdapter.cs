@@ -10,6 +10,8 @@ public sealed class CodexCliAdapter(ProcessRunner processRunner) : IAgentAdapter
         RepoDescriptor repo,
         string prompt,
         AgentMode mode,
+        string? model,
+        string? effort,
         TimeSpan timeout,
         int maxOutputChars,
         CancellationToken cancellationToken)
@@ -25,6 +27,8 @@ public sealed class CodexCliAdapter(ProcessRunner processRunner) : IAgentAdapter
             prompt
         };
 
+        if (!string.IsNullOrWhiteSpace(model)) args.InsertRange(1, ["--model", model]);
+        if (!string.IsNullOrWhiteSpace(effort)) args.InsertRange(1, ["-c", "model_reasoning_effort=\"" + effort + "\""]);
         return processRunner.RunAsync("codex", args, repo.RootPath, timeout, maxOutputChars, cancellationToken);
     }
 }

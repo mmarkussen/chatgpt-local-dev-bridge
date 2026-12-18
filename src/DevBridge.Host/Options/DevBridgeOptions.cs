@@ -14,6 +14,9 @@ public sealed class RepositoryOptions
     public string Name { get; set; } = string.Empty;
     public string Path { get; set; } = string.Empty;
     public bool AllowWrites { get; set; }
+    public string GitHubRepository { get; set; } = string.Empty;
+    public string DrivePromptRoot { get; set; } = string.Empty;
+    public string DriveReportRoot { get; set; } = string.Empty;
     public List<string> DeniedPrefixes { get; set; } =
     [
         ".git/",
